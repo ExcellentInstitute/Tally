@@ -4,7 +4,19 @@
     <script>
         // Detect if running inside Excellent Institute Mobile App
         function isMobileApp() {
-            return !!(window.isExcellentMobileApp || window.location.hash.includes('admin') || window.location.search.includes('target=') || window.location.search.includes('chapter='));
+            let storedFlag = false;
+            try { storedFlag = sessionStorage.getItem('excellent_mobile_app') === 'true'; } catch (e) {}
+            const detected = !!(
+                window.isExcellentMobileApp ||
+                storedFlag ||
+                window.location.hash.includes('admin') ||
+                window.location.search.includes('target=') ||
+                window.location.search.includes('chapter=')
+            );
+            if (detected) {
+                try { sessionStorage.setItem('excellent_mobile_app', 'true'); } catch (e) {}
+            }
+            return detected;
         }
         if (isMobileApp()) {
             localStorage.setItem('excellent_auth', 'true');
@@ -342,11 +354,208 @@
             img { page-break-inside: avoid; border: none; }
             p, h3, .shortcut-box { page-break-inside: avoid; }
             .shortcut-box { border: 1px solid #000 !important; background: transparent !important; color: #000 !important; }
-            kbd { border: 1px solid #000 !important; box-shadow: none !important; background: transparent !important; }
+            kbd { border: 1px solid #000 !important; box-shadow: none !important; background: transparent !important; color: #000 !important; }
+            .progress-container, .floating-theme-btn, .chapter-footer-nav, .copy-sc-btn, .sidebar-search-wrap, #shortcuts-modal { display: none !important; }
+            .topic-card, .chapter-header { box-shadow: none !important; border: none !important; padding: 8px 0 !important; background: transparent !important; }
+            body.dark-mode, body.dark-mode .note-section p, body.dark-mode .note-section li, body.dark-mode h1, body.dark-mode h3 { color: #000 !important; background: #fff !important; }
+        }
+
+        /* =========================================
+           UPGRADES: PROGRESS BAR, CARDS, SEARCH, MODAL & DARK MODE
+           ========================================= */
+        body { height: 100vh; height: 100dvh; }
+
+        .progress-container {
+            width: 100%; height: 3px; background: var(--border);
+            position: relative; z-index: 45; flex-shrink: 0;
+        }
+        .progress-bar {
+            height: 100%; width: 0%;
+            background: linear-gradient(90deg, #115e59, #0d9488, #2dd4bf);
+            transition: width 0.15s ease-out;
+        }
+
+        .action-btns { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+        .action-btns button { padding: 9px 15px; font-size: 0.88rem; white-space: nowrap; }
+        .btn-shortcuts-hdr {
+            background-color: var(--primary-light) !important;
+            color: var(--primary) !important;
+            border-color: transparent !important;
+        }
+        .btn-shortcuts-hdr:hover { filter: brightness(0.95); }
+        .theme-icon-btn { padding: 9px 12px !important; font-size: 1rem !important; }
+
+        /* Sidebar Search Box */
+        .sidebar-search-wrap { position: relative; margin: 6px 0 8px 0; }
+        .sidebar-search-wrap input {
+            width: 100%; padding: 9px 12px 9px 32px; border-radius: 10px;
+            border: 1px solid var(--border); background: var(--background);
+            color: var(--text-main); font-size: 0.86rem; font-family: inherit; outline: none;
+        }
+        .sidebar-search-wrap input:focus { border-color: var(--accent); }
+        .sidebar-search-wrap span {
+            position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+            font-size: 0.85rem; opacity: 0.6; pointer-events: none;
+        }
+
+        /* Modernized Chapter Header & Topic Cards */
+        .content-wrapper.clean-canvas {
+            background: transparent; box-shadow: none; padding: 0; border: none;
+        }
+        .chapter-header {
+            background: var(--surface); padding: 24px 28px; border-radius: 14px;
+            box-shadow: var(--shadow-sm); border: 1px solid var(--border);
+            border-left: 6px solid var(--accent); margin-bottom: 18px;
+        }
+        .chapter-header h1 {
+            border: none; padding: 0; margin: 8px 0 0 0; font-size: 1.9rem; line-height: 1.25;
+        }
+        .chapter-meta-row {
+            display: flex; align-items: center; justify-content: space-between;
+            flex-wrap: wrap; gap: 8px;
+        }
+        .card-badge {
+            display: inline-block; background: var(--primary-light); color: var(--primary);
+            font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
+        .card-badge.done { background: #dcfce7; color: #166534; }
+
+        .topic-card {
+            background: var(--surface); border: 1px solid var(--border);
+            border-radius: 14px; padding: 24px 28px; margin-bottom: 18px;
+            box-shadow: var(--shadow-sm);
+        }
+        .topic-card h3 { margin-top: 0; font-size: 1.3rem; }
+        .shortcut-box {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+            gap: 10px; width: 100%; border-radius: 0 10px 10px 0;
+        }
+        .shortcut-box-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        .copy-sc-btn {
+            background: var(--surface); color: var(--primary); border: 1px solid var(--border);
+            padding: 4px 10px; border-radius: 6px; font-size: 0.78rem; font-weight: 700;
+            cursor: pointer; pointer-events: auto; font-family: inherit;
+        }
+        .copy-sc-btn:hover { background: var(--accent); color: #ffffff; border-color: var(--accent); }
+
+        /* Dashboard Progress Strip */
+        .dash-progress-bar-wrap {
+            max-width: 480px; margin: 16px auto 0 auto;
+            background: var(--background); border: 1px solid var(--border);
+            border-radius: 999px; padding: 6px 14px; display: flex; align-items: center; gap: 12px;
+            font-size: 0.84rem; font-weight: 700; color: var(--primary);
+        }
+        .dash-progress-track { flex: 1; height: 7px; background: var(--border); border-radius: 999px; overflow: hidden; }
+        .dash-progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 999px; transition: width 0.3s ease; }
+
+        /* Chapter Footer Navigation */
+        .chapter-footer-nav {
+            display: flex; justify-content: space-between; align-items: center;
+            gap: 10px; margin-top: 22px; pointer-events: auto; flex-wrap: wrap;
+        }
+        .chapter-nav-btn {
+            background: var(--surface); color: var(--text-main); border: 1px solid var(--border);
+            padding: 10px 18px; border-radius: 10px; font-weight: 700; font-size: 0.88rem;
+            cursor: pointer; transition: all 0.18s ease; box-shadow: var(--shadow-sm);
+            display: inline-flex; align-items: center; gap: 6px; font-family: inherit;
+        }
+        .chapter-nav-btn.primary { background: #0f766e; color: #ffffff; border-color: #0f766e; }
+        .chapter-nav-btn.done-btn.is-done { background: #dcfce7; color: #166534; border-color: #86efac; }
+        .chapter-nav-btn:hover { border-color: var(--accent); color: var(--primary); }
+        .chapter-nav-btn.primary:hover { background: #115e59; color: #ffffff; }
+
+        /* Tally Shortcuts Quick-Reference Modal */
+        #shortcuts-modal {
+            display: none; position: fixed; inset: 0; z-index: 10001;
+            background: rgba(15, 23, 42, 0.72); backdrop-filter: blur(4px);
+            align-items: center; justify-content: center; padding: 18px;
+        }
+        #shortcuts-modal.open { display: flex; }
+        .modal-card {
+            background: var(--surface); color: var(--text-main); border: 1px solid var(--border);
+            border-radius: 16px; width: 100%; max-width: 680px; max-height: 85vh;
+            display: flex; flex-direction: column; box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+            overflow: hidden;
+        }
+        .modal-head {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 22px; border-bottom: 1px solid var(--border);
+        }
+        .modal-head h3 { margin: 0; color: var(--primary); font-size: 1.15rem; }
+        .modal-close {
+            background: var(--background); color: var(--text-main); border: 1px solid var(--border);
+            width: 34px; height: 34px; border-radius: 8px; cursor: pointer; font-weight: 800; font-size: 1rem;
+        }
+        .modal-body { padding: 18px 22px; overflow-y: auto; }
+        .sc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+        .sc-row {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px;
+            padding: 10px 12px; border-radius: 10px; background: var(--background);
+            border: 1px solid var(--border); font-size: 0.88rem; font-weight: 600;
+        }
+
+        /* Floating Dark/Light Toggle for Mobile App Single-Chapter Mode (?chapter=N) */
+        .floating-theme-btn {
+            display: none; position: fixed; top: 12px; right: 12px; z-index: 980;
+            width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+            background: var(--surface); color: var(--text-main); font-size: 1.05rem;
+            cursor: pointer; box-shadow: var(--shadow-md); align-items: center; justify-content: center;
+        }
+        body.mobile-chapter-mode .floating-theme-btn { display: inline-flex; }
+        body.mobile-chapter-mode .header,
+        body.mobile-chapter-mode #main-sidebar,
+        body.mobile-chapter-mode .chapter-footer-nav { display: none !important; }
+        body.mobile-chapter-mode .main-container { flex-direction: column; }
+        body.mobile-chapter-mode .content-area { padding: 14px 12px 115px 12px; }
+        body.mobile-chapter-mode .chapter-header { padding: 16px 56px 16px 16px; }
+
+        /* --- Dark Mode Palette (Synced via localStorage['excellent_theme']) --- */
+        body.dark-mode {
+            --primary: #2dd4bf;
+            --primary-light: rgba(20, 184, 166, 0.2);
+            --accent: #14b8a6;
+            --surface: #1e293b;
+            --background: #0f172a;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
+            --shadow-lg: 0 10px 20px rgba(0, 0, 0, 0.5);
+        }
+        body.dark-mode .header { background-color: rgba(30, 41, 59, 0.96); }
+        body.dark-mode .note-section p,
+        body.dark-mode .note-section li { color: #cbd5e1; }
+        body.dark-mode .shortcut-box { background-color: rgba(20, 184, 166, 0.14); color: #99f6e4; }
+        body.dark-mode kbd { background-color: #0f172a; border-color: #475569; border-bottom-color: #334155; color: #f8fafc; }
+        body.dark-mode #foundationPass,
+        body.dark-mode #advancedPass { background: #0f172a; color: #f8fafc; }
+        body.dark-mode .card-badge.done,
+        body.dark-mode .chapter-nav-btn.done-btn.is-done { background: rgba(22, 163, 74, 0.24); color: #86efac; border-color: rgba(34, 197, 94, 0.4); }
+
+        @media (max-width: 768px) {
+            .header { padding: 10px 12px; gap: 6px; }
+            .brand { gap: 8px; }
+            .brand img.logo { width: 34px; height: 34px; }
+            .brand h2 { font-size: 1rem; }
+            .action-btns button { padding: 7px 10px; font-size: 0.78rem; }
+            .action-btns .btn-label-hide { display: none; }
+            .sidebar-search-wrap { display: none; }
+            .content-area { padding: 14px 12px 115px 12px; }
+            .topic-card { padding: 18px 16px; }
+            .chapter-header { padding: 16px; }
+            .chapter-header h1 { font-size: 1.35rem; }
+            .chapter-footer-nav { padding-right: 115px; justify-content: flex-start; }
         }
     </style>
 </head>
 <body>
+
+    <!-- Top Reading Progress Bar -->
+    <div class="progress-container">
+        <div class="progress-bar" id="reading-progress"></div>
+    </div>
 
     <!-- Header -->
     <div class="header">
@@ -357,13 +566,18 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"></path>
                 </svg>
             </button>
-            <img src="logo.png" alt="Excellent Institute Logo" class="logo" id="mainLogo" onclick="loadDashboard()">
+            <img src="logo.png" alt="Excellent Institute Logo" class="logo" id="mainLogo" onclick="loadDashboard()" onerror="this.style.display='none'">
             <h2 onclick="loadDashboard()">Excellent Institute</h2>
         </div>
         <div class="action-btns">
-            <button onclick="window.print()">🖨️ Print / PDF</button>
+            <button id="shortcuts-btn" class="btn-shortcuts-hdr" onclick="openShortcutsModal()" title="Tally Prime 7.0 Essential Shortcuts">⌨️ <span class="btn-label-hide">Shortcuts</span></button>
+            <button id="theme-toggle-btn" class="theme-icon-btn" onclick="toggleDarkMode()" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">🌙</button>
+            <button onclick="window.print()">🖨️ <span class="btn-label-hide">Print / PDF</span></button>
         </div>
     </div>
+
+    <!-- Floating Dark/Light Toggle (Visible in Mobile App ?chapter=N Mode) -->
+    <button id="floating-theme-btn" class="floating-theme-btn" onclick="toggleDarkMode()" title="Toggle Dark / Light Mode" aria-label="Toggle Dark / Light Mode">🌙</button>
 
     <!-- Active Watermark -->
     <img src="logo.png" alt="Watermark" class="watermark-bg" id="watermarkLogo">
@@ -375,7 +589,12 @@
         <div class="sidebar" id="main-sidebar">
             <div class="nav-label">Course Chapters</div>
             <button class="nav-btn active" onclick="loadDashboard()" id="home-btn">🏠 Dashboard</button>
+            <div class="sidebar-search-wrap">
+                <span>🔍</span>
+                <input type="text" id="tally-search" placeholder="Search chapter or topic..." oninput="filterTallySidebar(this.value)">
+            </div>
             <div id="nav-container" style="display: flex; flex-direction: column; gap: 6px;">
+
                 <!-- JavaScript will inject chapter buttons here -->
             </div>
         </div>
@@ -391,6 +610,38 @@
         <img id="lightbox-img" src="" alt="Enlarged view" onclick="toggleZoom(event)">
     </div>
 
+    <!-- Tally Prime 7.0 Quick Shortcuts Cheat-Sheet Modal -->
+    <div id="shortcuts-modal" onclick="closeShortcutsModal(event)">
+        <div class="modal-card">
+            <div class="modal-head">
+                <h3>⌨️ Tally Prime 7.0 — Essential Shortcuts</h3>
+                <button class="modal-close" onclick="closeShortcutsModal()" aria-label="Close">✕</button>
+            </div>
+            <div class="modal-body">
+                <div class="sc-grid">
+                    <div class="sc-row"><span>Go To (Any Report)</span><kbd>Alt + G</kbd></div>
+                    <div class="sc-row"><span>Accept / Save Screen</span><kbd>Ctrl + A</kbd></div>
+                    <div class="sc-row"><span>Company Features (GST/Payroll)</span><kbd>F11</kbd></div>
+                    <div class="sc-row"><span>Configure Settings</span><kbd>F12</kbd></div>
+                    <div class="sc-row"><span>Change Voucher Date</span><kbd>F2</kbd></div>
+                    <div class="sc-row"><span>Change Period</span><kbd>Alt + F2</kbd></div>
+                    <div class="sc-row"><span>Select / Switch Company</span><kbd>F3</kbd></div>
+                    <div class="sc-row"><span>Contra Voucher (Bank/Cash)</span><kbd>F4</kbd></div>
+                    <div class="sc-row"><span>Payment Voucher</span><kbd>F5</kbd></div>
+                    <div class="sc-row"><span>Receipt Voucher</span><kbd>F6</kbd></div>
+                    <div class="sc-row"><span>Journal Voucher</span><kbd>F7</kbd></div>
+                    <div class="sc-row"><span>Sales Voucher</span><kbd>F8</kbd></div>
+                    <div class="sc-row"><span>Purchase Voucher</span><kbd>F9</kbd></div>
+                    <div class="sc-row"><span>Credit Note / Debit Note</span><kbd>Alt + F6 / F5</kbd></div>
+                    <div class="sc-row"><span>Create Ledger On-The-Fly</span><kbd>Alt + C</kbd></div>
+                    <div class="sc-row"><span>Delete Voucher / Master</span><kbd>Alt + D</kbd></div>
+                    <div class="sc-row"><span>Print / Export</span><kbd>Ctrl + P / E</kbd></div>
+                    <div class="sc-row"><span>Built-in Calculator</span><kbd>Ctrl + N</kbd></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Link to Content Data -->
     <script src="tally-data.js"></script>
     
@@ -399,10 +650,61 @@
         const navContainer = document.getElementById('nav-container');
         const contentDisplay = document.getElementById('content-display');
         const sidebar = document.getElementById('main-sidebar');
-        
-        // --- SMART DUAL-LOCK VARIABLES ---
+        const progressBar = document.getElementById('reading-progress');
+        const DONE_STORAGE_KEY = 'ei_tally_completed_v1';
+
+        // --- SMART DUAL-LOCK VARIABLES (Preserved 100%) ---
         let isDcaUnlocked = false;   // Unlocks Ch 1-6
         let isPgdcaUnlocked = false; // Unlocks Ch 1-12 (Everything)
+        let currentView = 'entry';
+        let currentChapterIdx = -1;
+
+        // --- Shared Dark / Light Mode ---
+        function syncThemeButtons() {
+            const icon = document.body.classList.contains('dark-mode') ? '☀️' : '🌙';
+            const hdrBtn = document.getElementById('theme-toggle-btn');
+            const fltBtn = document.getElementById('floating-theme-btn');
+            if (hdrBtn) hdrBtn.textContent = icon;
+            if (fltBtn) fltBtn.textContent = icon;
+        }
+        function applySavedTheme() {
+            try {
+                if (localStorage.getItem('excellent_theme') === 'dark') {
+                    document.body.classList.add('dark-mode');
+                }
+            } catch (e) {}
+            syncThemeButtons();
+        }
+        function toggleDarkMode() {
+            const isDark = document.body.classList.toggle('dark-mode');
+            try { localStorage.setItem('excellent_theme', isDark ? 'dark' : 'light'); } catch (e) {}
+            syncThemeButtons();
+        }
+        window.toggleDarkMode = toggleDarkMode;
+
+        // --- Chapter Completion Tracking ---
+        function getDoneChapters() {
+            try { return JSON.parse(localStorage.getItem(DONE_STORAGE_KEY) || '[]'); }
+            catch (e) { return []; }
+        }
+        function isChapterDone(index) {
+            return getDoneChapters().includes(index);
+        }
+        function toggleChapterDone(index) {
+            let list = getDoneChapters();
+            if (list.includes(index)) list = list.filter(i => i !== index);
+            else list.push(index);
+            try { localStorage.setItem(DONE_STORAGE_KEY, JSON.stringify(list)); } catch (e) {}
+            updateSidebarIcons();
+            const btn = document.getElementById('mark-done-btn');
+            const badge = document.getElementById('chapter-done-badge');
+            const done = list.includes(index);
+            if (btn) {
+                btn.classList.toggle('is-done', done);
+                btn.innerHTML = done ? '✅ Completed' : '☑️ Mark Done';
+            }
+            if (badge) badge.style.display = done ? 'inline-block' : 'none';
+        }
 
         // Universal Data Hook for Flutter Offline PDF Builder
         function getCourseData() {
@@ -411,104 +713,139 @@
 
         // 1. Initialize Application
         function initApp() {
+            applySavedTheme();
             if (isMobileApp()) {
                 isDcaUnlocked = true;
                 isPgdcaUnlocked = true;
             }
             if (typeof tallyBookData === 'undefined') {
-                contentDisplay.innerHTML = `<h2 style="color:red; text-align:center; padding:50px;">Awaiting Data File...</h2>`;
+                contentDisplay.innerHTML = `<h2 style="color:#ef4444; text-align:center; padding:50px;">Awaiting Data File (tally-data.js)...</h2>`;
                 return;
             }
-            
+            window.tallyBookData = tallyBookData;
+
             // Generate Sidebar Buttons from the Book Data
+            navContainer.innerHTML = '';
             tallyBookData.forEach((chapter, index) => {
                 const btn = document.createElement('button');
                 btn.className = 'nav-btn note-nav-btn';
-                
-                let displayIcon = '🔒';
-                
-                // If either DCA or PGDCA is unlocked, show book for Ch 1-6
-                if (index < 6 && (isDcaUnlocked || isPgdcaUnlocked)) displayIcon = '📒';
-                
-                // If PGDCA is unlocked, show book for Ch 7-12
-                if (index >= 6 && isPgdcaUnlocked) displayIcon = '📒';
-                
-                btn.innerHTML = `${displayIcon} ${chapter.title.split(':')[0]}`; 
-                
+                btn.dataset.index = index;
+                btn.title = chapter.title;
                 btn.onclick = () => loadContent(index, btn);
                 navContainer.appendChild(btn);
             });
-            
-            loadEntryScreen(); // Start on the Entry Preview screen
+            updateSidebarIcons();
+
+            // Direct Single-Chapter Mode inside Mobile App (?chapter=N)
+            const chParam = new URLSearchParams(window.location.search).get('chapter');
+            if (chParam !== null && chParam !== '') {
+                document.body.classList.add('mobile-chapter-mode');
+                const chIdx = parseInt(chParam, 10);
+                if (!isNaN(chIdx) && tallyBookData[chIdx]) {
+                    const btns = document.querySelectorAll('.note-nav-btn');
+                    loadContent(chIdx, btns[chIdx] || null);
+                    return;
+                }
+            }
+
+            loadEntryScreen(); // Preserved: Start on Entry Preview screen on normal web visits
         }
 
-        // 2. Sidebar Toggle Logic
+        // 2. Sidebar Toggle & Search Filter
         function toggleSidebar() {
             sidebar.classList.toggle('collapsed');
         }
 
-        // 3. Load Entry Screen
+        function filterTallySidebar(query) {
+            const q = (query || '').trim().toLowerCase();
+            document.querySelectorAll('.note-nav-btn').forEach((btn, idx) => {
+                const ch = tallyBookData[idx];
+                if (!q || !ch) {
+                    btn.style.display = 'flex';
+                    return;
+                }
+                const blob = (
+                    ch.title + ' ' +
+                    (ch.topics || []).map(t => `${t.heading || ''} ${t.shortcut || ''}`).join(' ')
+                ).toLowerCase();
+                btn.style.display = blob.includes(q) ? 'flex' : 'none';
+            });
+        }
+
+        // 3. Load Entry Screen (Preserved with Tally Preview Image)
         function loadEntryScreen() {
+            currentView = 'entry';
+            currentChapterIdx = -1;
+            if (progressBar) progressBar.style.width = '0%';
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
 
             let html = `
-            <div class="content-wrapper allow-select" style="text-align: center; margin-top: 5vh;">
-                <h1 style="font-size: 2.8rem; color: var(--primary); margin-bottom: 10px;">Tally Prime 7.0 Masterclass</h1>
-                <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">Digital Accounting, GST, and Payroll Processing.</p>
-                
+            <div class="content-wrapper allow-select" style="text-align: center; margin-top: 4vh;">
+                <h1 style="font-size: 2.5rem; color: var(--primary); margin-bottom: 10px;">Tally Prime 7.0 Masterclass</h1>
+                <p style="font-size: 1.15rem; color: var(--text-muted); margin-bottom: 28px;">Digital Accounting, GST, and Payroll Processing.</p>
+
                 <!-- Application Preview Image -->
-                <img src="images/tally-preview.jpg" alt="App Preview" style="width: 100%; max-width: 500px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 2px solid var(--border); margin-bottom: 40px; cursor: zoom-in;" onclick="openLightbox(this.src)">
+                <img src="images/tally-preview.jpg" alt="App Preview" style="width: 100%; max-width: 500px; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); border: 2px solid var(--border); margin-bottom: 36px; cursor: zoom-in;" onclick="openLightbox(this.src)" onerror="this.style.display='none'">
                 <br>
-                
+
                 <!-- The Enter Button -->
-                <button onclick="loadDashboard()" style="background-color: var(--primary); color: white; border: none; padding: 15px 40px; font-size: 1.2rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
+                <button onclick="loadDashboard()" style="background-color: #0f766e; color: white; border: none; padding: 14px 40px; font-size: 1.15rem; border-radius: 10px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
                     Enter Application 🚀
                 </button>
             </div>`;
-            
+
             contentDisplay.innerHTML = html;
             contentDisplay.scrollTop = 0;
         }
 
-        // 4. Load Dashboard (Home Grid)
+        // 4. Load Dashboard (Home Grid — Original Card Icons Preserved + Progress Bar)
         function loadDashboard() {
+            currentView = 'dashboard';
+            currentChapterIdx = -1;
+            if (progressBar) progressBar.style.width = '0%';
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            document.getElementById('home-btn').classList.add('active');
+            document.getElementById('home-btn')?.classList.add('active');
+
+            const total = tallyBookData.length || 1;
+            const doneCount = getDoneChapters().filter(i => i >= 0 && i < total).length;
+            const pct = Math.round((doneCount / total) * 100);
 
             let html = `
             <div class="content-wrapper allow-select">
                 <div class="hero">
                     <h1>Tally Prime 7.0 Masterclass</h1>
                     <p>Select a chapter below to master modern digital accounting.</p>
+                    <div class="dash-progress-bar-wrap">
+                        <span>Progress</span>
+                        <div class="dash-progress-track"><div class="dash-progress-fill" style="width:${pct}%"></div></div>
+                        <span>${doneCount}/${total} (${pct}%)</span>
+                    </div>
                 </div>
                 <div class="dashboard-grid">`;
-            
-            // Generate a card for every chapter
+
             if (typeof tallyBookData !== 'undefined') {
                 tallyBookData.forEach((chapter, index) => {
-                    
                     let isLocked = true;
-                    // Foundation checks
                     if (index < 6 && (isDcaUnlocked || isPgdcaUnlocked)) isLocked = false;
-                    // Advanced checks
                     if (index >= 6 && isPgdcaUnlocked) isLocked = false;
 
-                    let icon = isLocked ? '🔒' : '📒';
+                    const done = !isLocked && isChapterDone(index);
+                    const icon = isLocked ? '🔒' : (done ? '✅' : '📒');
                     let lockedText = '';
-                    
+
                     if (isLocked) {
                         if (index < 6) {
-                            lockedText = '<span style="color:#ef4444; font-size:0.9rem;"> (DCA / PGDCA Locked)</span>';
+                            lockedText = '<span style="color:#ef4444; font-size:0.88rem;"> (DCA / PGDCA Locked)</span>';
                         } else {
-                            lockedText = '<span style="color:#8b5cf6; font-size:0.9rem;"> (PGDCA Exclusive)</span>';
+                            lockedText = '<span style="color:#8b5cf6; font-size:0.88rem;"> (PGDCA Exclusive)</span>';
                         }
                     }
-                    
+
                     html += `
                         <div class="module-card" onclick="document.querySelectorAll('.note-nav-btn')[${index}].click()">
                             <div class="card-icon">${icon}</div>
                             <h3>${chapter.title}${lockedText}</h3>
-                            <span>${chapter.topics.length} Expert Topics</span>
+                            <span>${chapter.topics.length} Expert Topics${done ? ' • Completed' : ''}</span>
                         </div>`;
                 });
             }
@@ -518,105 +855,170 @@
             contentDisplay.scrollTop = 0;
         }
 
-        // 5. Load Specific Chapter Content
+        // 5. Load Specific Chapter Content (With Scroll-Safe Guard + Topic Cards)
         function loadContent(index, clickedBtn) {
+            if (isMobileApp()) {
+                isDcaUnlocked = true;
+                isPgdcaUnlocked = true;
+            }
+            const chapter = tallyBookData[index];
+            if (!chapter) return;
+
+            // Stop duplicate WebView calls from wiping DOM & jumping scroll back to top
+            if (currentView === 'chapter' && currentChapterIdx === index && contentDisplay.querySelector('.chapter-header')) {
+                return;
+            }
+
             document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-            if(clickedBtn) clickedBtn.classList.add('active');
+            const activeBtn = clickedBtn || document.querySelectorAll('.note-nav-btn')[index];
+            if (activeBtn) activeBtn.classList.add('active');
 
             // --- FOUNDATION LOCK (Chapters 1 to 6) ---
             if (index < 6 && !isDcaUnlocked && !isPgdcaUnlocked) {
+                currentView = 'lock';
+                currentChapterIdx = -1;
                 let lockHtml = `
-                <div class="content-wrapper allow-select" style="text-align: center; padding: 80px 20px;">
-                    <div style="font-size: 5rem; margin-bottom: 10px;">🔒</div>
-                    <h2 style="color: var(--primary); font-size: 2rem;">Foundation Modules Locked</h2>
-                    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 25px;">Please enter your DCA or PGDCA password to access GST Billing, Ledgers, and Reports.</p>
-                    
-                    <input type="password" id="foundationPass" placeholder="Password" style="padding: 12px; font-size: 1.2rem; border: 2px solid var(--primary); border-radius: 8px; width: 100%; max-width: 250px; text-align: center; outline: none;">
+                <div class="content-wrapper allow-select" style="text-align: center; padding: 70px 20px;">
+                    <div style="font-size: 4.5rem; margin-bottom: 10px;">🔒</div>
+                    <h2 style="color: var(--primary); font-size: 1.9rem;">Foundation Modules Locked</h2>
+                    <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 24px;">Please enter your DCA or PGDCA password to access GST Billing, Ledgers, and Reports.</p>
+
+                    <input type="password" id="foundationPass" placeholder="Password" onkeydown="if(event.key==='Enter') checkFoundationPassword(${index})" style="padding: 12px; font-size: 1.15rem; border: 2px solid var(--accent); border-radius: 8px; width: 100%; max-width: 250px; text-align: center; outline: none;">
                     <br><br>
-                    
-                    <button onclick="checkFoundationPassword(${index})" style="background-color: var(--primary); color: white; border: none; padding: 12px 40px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
+
+                    <button onclick="checkFoundationPassword(${index})" style="background-color: #0f766e; color: white; border: none; padding: 12px 40px; font-size: 1.05rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
                         Unlock 🔓
                     </button>
-                    
+
                     <p id="wrong-found-msg" style="color: #ef4444; font-weight: bold; margin-top: 15px; display: none;">❌ Incorrect Password!</p>
                 </div>`;
-                
+
                 contentDisplay.innerHTML = lockHtml;
                 contentDisplay.scrollTop = 0;
-                if(window.innerWidth <= 768) sidebar.classList.add('collapsed');
-                return; 
+                if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
+                return;
             }
 
             // --- ADVANCED PGDCA LOCK (Chapters 7 to 12) ---
             if (index >= 6 && !isPgdcaUnlocked) {
+                currentView = 'lock';
+                currentChapterIdx = -1;
                 let lockHtml = `
-                <div class="content-wrapper allow-select" style="text-align: center; padding: 80px 20px;">
-                    <div style="font-size: 5rem; margin-bottom: 10px;">🔒</div>
-                    <h2 style="color: #8b5cf6; font-size: 2rem;">Advanced Modules Locked</h2>
-                    <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 25px;">This section is restricted to the PGDCA syllabus. Enter the PGDCA password to access Advanced Payroll, GST Returns, and Data Security.</p>
-                    
-                    <input type="password" id="advancedPass" placeholder="Password" style="padding: 12px; font-size: 1.2rem; border: 2px dashed #8b5cf6; border-radius: 8px; width: 100%; max-width: 250px; text-align: center; outline: none;">
+                <div class="content-wrapper allow-select" style="text-align: center; padding: 70px 20px;">
+                    <div style="font-size: 4.5rem; margin-bottom: 10px;">🔒</div>
+                    <h2 style="color: #8b5cf6; font-size: 1.9rem;">Advanced Modules Locked</h2>
+                    <p style="color: var(--text-muted); font-size: 1.05rem; margin-bottom: 24px;">This section is restricted to the PGDCA syllabus. Enter the PGDCA password to access Advanced Payroll, GST Returns, and Data Security.</p>
+
+                    <input type="password" id="advancedPass" placeholder="Password" onkeydown="if(event.key==='Enter') checkAdvancedPassword(${index})" style="padding: 12px; font-size: 1.15rem; border: 2px dashed #8b5cf6; border-radius: 8px; width: 100%; max-width: 250px; text-align: center; outline: none;">
                     <br><br>
-                    
-                    <button onclick="checkAdvancedPassword(${index})" style="background-color: #8b5cf6; color: white; border: none; padding: 12px 40px; font-size: 1.1rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
+
+                    <button onclick="checkAdvancedPassword(${index})" style="background-color: #8b5cf6; color: white; border: none; padding: 12px 40px; font-size: 1.05rem; border-radius: 8px; cursor: pointer; font-weight: bold; box-shadow: var(--shadow-md);">
                         Unlock 🔓
                     </button>
-                    
+
                     <p id="wrong-adv-msg" style="color: #ef4444; font-weight: bold; margin-top: 15px; display: none;">❌ Access Denied! PGDCA Password Required.</p>
                 </div>`;
-                
+
                 contentDisplay.innerHTML = lockHtml;
                 contentDisplay.scrollTop = 0;
-                if(window.innerWidth <= 768) sidebar.classList.add('collapsed');
-                return; 
+                if (window.innerWidth <= 768) sidebar.classList.add('collapsed');
+                return;
             }
 
-            // --- Render the Actual Content ---
-            const chapter = tallyBookData[index];
+            currentView = 'chapter';
+            currentChapterIdx = index;
+            if (progressBar) progressBar.style.width = '0%';
+            const doneNow = isChapterDone(index);
+
+            // --- Render Upgraded Topic Cards (Preserving Raw HTML in tally-data.js) ---
             let htmlContent = `
-            <div class="content-wrapper">
+            <div class="content-wrapper clean-canvas">
                 <div class="note-section allow-select">
-                    <h1>${chapter.title}</h1>`;
-            
-            chapter.topics.forEach(topic => {
-                htmlContent += `<h3>${topic.heading}</h3>`;
+                    <div class="chapter-header">
+                        <div class="chapter-meta-row">
+                            <span class="card-badge">Chapter ${index + 1} of ${tallyBookData.length} • ${chapter.topics.length} Topics</span>
+                            <span id="chapter-done-badge" class="card-badge done" style="display:${doneNow ? 'inline-block' : 'none'};">✅ Completed</span>
+                        </div>
+                        <h1>${chapter.title}</h1>
+                    </div>`;
+
+            chapter.topics.forEach((topic, tIdx) => {
+                htmlContent += `<div class="topic-card">`;
+                htmlContent += `<h3>${index + 1}.${tIdx + 1} ${topic.heading}</h3>`;
                 htmlContent += `<p>${topic.text}</p>`;
-                
-                if(topic.shortcut) {
+
+                if (topic.shortcut) {
+                    const plainShortcut = String(topic.shortcut).replace(/<[^>]+>/g, '').trim();
+                    const encoded = encodeURIComponent(plainShortcut);
                     htmlContent += `
                     <div class="shortcut-box">
-                        <strong>⌨️ Navigation / Shortcut:</strong> <kbd>${topic.shortcut}</kbd>
+                        <div class="shortcut-box-left">
+                            <strong>⌨️ Navigation / Shortcut:</strong> <kbd>${topic.shortcut}</kbd>
+                        </div>
+                        <button type="button" class="copy-sc-btn" onclick="copyTallyShortcut(this, '${encoded}')">📋 Copy</button>
                     </div>`;
                 }
 
-                if(topic.imgSrc) {
-                    htmlContent += `<img src="${topic.imgSrc}" alt="${topic.heading}" onclick="openLightbox(this.src)">`;
-                    htmlContent += `<div class="img-caption">Figure: ${topic.heading}</div>`;
+                if (topic.imgSrc) {
+                    htmlContent += `<img src="${topic.imgSrc}" alt="${String(topic.heading || '').replace(/"/g, '&quot;')}" onclick="openLightbox(this.src)" onerror="this.style.display='none'; this.nextElementSibling.style.display='none';">`;
+                    htmlContent += `<div class="img-caption">Figure ${index + 1}.${tIdx + 1}: ${topic.heading} (Tap to zoom)</div>`;
                 }
+                htmlContent += `</div>`;
             });
-            htmlContent += `</div></div>`;
-            
+
+            // Bottom Navigation + Mark Complete (Auto-hidden in Mobile App ?chapter=N mode)
+            htmlContent += `<div class="chapter-footer-nav">`;
+            htmlContent += index > 0
+                ? `<button class="chapter-nav-btn" onclick="document.querySelectorAll('.note-nav-btn')[${index - 1}].click()">❮ Previous</button>`
+                : `<button class="chapter-nav-btn" onclick="loadDashboard()">🏠 Dashboard</button>`;
+            htmlContent += `<button id="mark-done-btn" class="chapter-nav-btn done-btn ${doneNow ? 'is-done' : ''}" onclick="toggleChapterDone(${index})">${doneNow ? '✅ Completed' : '☑️ Mark Done'}</button>`;
+            htmlContent += index < tallyBookData.length - 1
+                ? `<button class="chapter-nav-btn primary" onclick="document.querySelectorAll('.note-nav-btn')[${index + 1}].click()">Next Chapter ❯</button>`
+                : `<button class="chapter-nav-btn primary" onclick="loadDashboard()">🎉 Finish</button>`;
+            htmlContent += `</div></div></div>`;
+
             contentDisplay.innerHTML = htmlContent;
             contentDisplay.scrollTop = 0;
-            
-            if(window.innerWidth <= 768) {
+
+            if (window.innerWidth <= 768) {
                 sidebar.classList.add('collapsed');
+            }
+        }
+
+        function copyTallyShortcut(btn, encodedText) {
+            const text = decodeURIComponent(encodedText);
+            const done = () => {
+                const orig = btn.textContent;
+                btn.textContent = '✅ Copied';
+                setTimeout(() => { btn.textContent = orig; }, 1400);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(done).catch(() => {});
+            } else {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                done();
             }
         }
 
         // 6a. Verify Foundation Password (DCA or PGDCA accepted)
         function checkFoundationPassword(index) {
-            const input = document.getElementById('foundationPass').value.trim().toUpperCase(); 
-            
+            const input = (document.getElementById('foundationPass')?.value || '').trim().toUpperCase();
             if (input === "DCA") {
                 isDcaUnlocked = true;
+                currentChapterIdx = -1;
                 updateSidebarIcons();
-                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]); 
+                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]);
             } else if (input === "PGDCA") {
                 isPgdcaUnlocked = true; // PGDCA is the master key
                 isDcaUnlocked = true;
+                currentChapterIdx = -1;
                 updateSidebarIcons();
-                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]); 
+                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]);
             } else {
                 document.getElementById('wrong-found-msg').style.display = 'block';
             }
@@ -624,83 +1026,108 @@
 
         // 6b. Verify Advanced Password (ONLY PGDCA accepted)
         function checkAdvancedPassword(index) {
-            const input = document.getElementById('advancedPass').value.trim().toUpperCase(); 
-            
+            const input = (document.getElementById('advancedPass')?.value || '').trim().toUpperCase();
             if (input === "PGDCA") {
                 isPgdcaUnlocked = true;
                 isDcaUnlocked = true; // Master key automatically unlocks lower levels
+                currentChapterIdx = -1;
                 updateSidebarIcons();
-                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]); 
+                loadContent(index, document.querySelectorAll('.note-nav-btn')[index]);
             } else {
                 document.getElementById('wrong-adv-msg').style.display = 'block';
             }
         }
 
-        // Helper to refresh the sidebar padlocks after unlocking
+        // Helper to refresh sidebar icons (lock / book / completed tick)
         function updateSidebarIcons() {
             document.querySelectorAll('.note-nav-btn').forEach((btn, i) => {
-                if (i < 6 && (isDcaUnlocked || isPgdcaUnlocked)) {
-                    btn.innerHTML = btn.innerHTML.replace('🔒', '📒');
-                }
-                if (i >= 6 && isPgdcaUnlocked) {
-                    btn.innerHTML = btn.innerHTML.replace('🔒', '📒');
-                }
+                const chapter = tallyBookData[i];
+                if (!chapter) return;
+                const unlocked = (i < 6 && (isDcaUnlocked || isPgdcaUnlocked)) || (i >= 6 && isPgdcaUnlocked);
+                const icon = !unlocked ? '🔒' : (isChapterDone(i) ? '✅' : '📒');
+                btn.innerHTML = `${icon} ${chapter.title.split(':')[0]}`;
             });
         }
+
+        // Shortcuts Modal Controls
+        function openShortcutsModal() {
+            document.getElementById('shortcuts-modal')?.classList.add('open');
+        }
+        function closeShortcutsModal(e) {
+            if (!e || e.target.id === 'shortcuts-modal') {
+                document.getElementById('shortcuts-modal')?.classList.remove('open');
+            }
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeShortcutsModal();
+                const lb = document.getElementById('lightbox');
+                if (lb) lb.style.display = 'none';
+            }
+        });
+
+        // Update Top Reading Progress Bar on Scroll
+        contentDisplay.addEventListener('scroll', () => {
+            if (!progressBar) return;
+            const st = contentDisplay.scrollTop;
+            const sh = contentDisplay.scrollHeight - contentDisplay.clientHeight;
+            progressBar.style.width = sh > 0 ? ((st / sh) * 100) + '%' : '0%';
+        });
 
         // 7. Zoomable Lightbox Logic
         function openLightbox(src) {
             const img = document.getElementById('lightbox-img');
             img.src = src;
             img.classList.remove('zoomed');
-            document.getElementById('lightbox').style.display = 'block'; 
+            document.getElementById('lightbox').style.display = 'block';
         }
-
         function closeLightbox(e) {
             if (e.target.id === 'lightbox') {
                 document.getElementById('lightbox').style.display = 'none';
             }
         }
-
         function toggleZoom(e) {
-            e.stopPropagation(); 
-            const img = e.target;
-            img.classList.toggle('zoomed');
+            e.stopPropagation();
+            e.target.classList.toggle('zoomed');
         }
 
         // 8. Drag-to-Scroll Logic
-        let isDown = false;
-        let startY;
-        let scrollTop;
+        let isDown = false, startY, scrollTop;
 
         contentDisplay.addEventListener('mousedown', (e) => {
-            if(e.target.closest('.module-card') || e.target.tagName === 'IMG' || e.target.tagName === 'INPUT' || e.target.tagName === 'BUTTON') return;
+            if (
+                e.target.closest('.module-card') ||
+                e.target.closest('.chapter-nav-btn') ||
+                e.target.closest('.copy-sc-btn') ||
+                ['IMG', 'INPUT', 'BUTTON', 'KBD', 'A'].includes(e.target.tagName)
+            ) return;
             isDown = true;
             startY = e.pageY - contentDisplay.offsetTop;
             scrollTop = contentDisplay.scrollTop;
             let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.remove('allow-select');
+            if (noteSec) noteSec.classList.remove('allow-select');
         });
-
         contentDisplay.addEventListener('mouseleave', () => {
             isDown = false;
             let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.add('allow-select');
+            if (noteSec) noteSec.classList.add('allow-select');
         });
-
         contentDisplay.addEventListener('mouseup', () => {
             isDown = false;
             let noteSec = contentDisplay.querySelector('.note-section');
-            if(noteSec) noteSec.classList.add('allow-select');
+            if (noteSec) noteSec.classList.add('allow-select');
         });
-
         contentDisplay.addEventListener('mousemove', (e) => {
             if (!isDown) return;
             e.preventDefault();
             const y = e.pageY - contentDisplay.offsetTop;
-            const walk = (y - startY) * 2; 
+            const walk = (y - startY) * 2;
             contentDisplay.scrollTop = scrollTop - walk;
         });
+
+        window.loadContent = loadContent;
+        window.loadDashboard = loadDashboard;
+        window.getCourseData = getCourseData;
 
         // Run application on load
         window.onload = initApp;
